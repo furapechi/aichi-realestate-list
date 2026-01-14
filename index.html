@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>愛知県 不動産会社リスト</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'メイリオ', sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        .header {
+            background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header h1 {
+            font-size: 1.3em;
+            margin-bottom: 5px;
+        }
+        .header p {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+        .stats-bar {
+            background: #e53e3e;
+            color: white;
+            padding: 12px 10px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            text-align: center;
+        }
+        .stat-item {
+            padding: 5px;
+        }
+        .stat-number {
+            font-size: 1.4em;
+            font-weight: bold;
+            display: block;
+        }
+        .stat-label {
+            font-size: 0.7em;
+            opacity: 0.9;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .btn-print {
+            background: #2c5282;
+            color: white;
+        }
+        .btn-csv {
+            background: #38a169;
+            color: white;
+        }
+        .section {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .section-header {
+            background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .section-header h2 {
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .count-badge {
+            background: #e53e3e;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            white-space: nowrap;
+        }
+        .priority-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: bold;
+        }
+        .priority-1 { background: #e53e3e; color: white; }
+        .priority-2 { background: #dd6b20; color: white; }
+        .priority-3 { background: #3182ce; color: white; }
+
+        /* カード形式のリスト（モバイル向け） */
+        .company-list {
+            padding: 10px;
+        }
+        .company-card {
+            background: #fafafa;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        .company-card:last-child {
+            margin-bottom: 0;
+        }
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .status-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 3px solid #cbd5e0;
+            background: white;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        .status-btn.called {
+            background: #38a169;
+            border-color: #38a169;
+        }
+        .status-btn.interested {
+            background: #dd6b20;
+            border-color: #dd6b20;
+        }
+        .status-btn.not-interested {
+            background: #e53e3e;
+            border-color: #e53e3e;
+        }
+        .company-name {
+            font-weight: bold;
+            font-size: 1.05em;
+            color: #1a365d;
+            flex: 1;
+        }
+        .company-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+        .info-icon {
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .phone-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #e53e3e;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-top: 10px;
+            justify-content: center;
+        }
+        .phone-link:active {
+            background: #c53030;
+        }
+        .address-text {
+            color: #4a5568;
+            font-size: 0.85em;
+        }
+        .license-text {
+            color: #718096;
+            font-size: 0.8em;
+        }
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 8px;
+        }
+        .feature-tag {
+            background: #ebf8ff;
+            color: #2c5282;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75em;
+        }
+        .feature-tag.highlight {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .rating {
+            color: #dd6b20;
+            font-size: 0.9em;
+        }
+        .notes-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-top: 10px;
+            background: white;
+        }
+        .notes-input:focus {
+            outline: none;
+            border-color: #3182ce;
+        }
+        .url-link {
+            color: #3182ce;
+            font-size: 0.85em;
+            word-break: break-all;
+        }
+
+        /* サマリーカード */
+        .summary-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .summary-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .summary-card h3 {
+            color: #1a365d;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .summary-list {
+            list-style: none;
+        }
+        .summary-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.9em;
+        }
+        .summary-list li:last-child {
+            border-bottom: none;
+        }
+
+        /* 凡例 */
+        .legend {
+            background: #edf2f7;
+            padding: 12px 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-size: 0.8em;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .legend-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e0;
+        }
+        .legend-dot.called { background: #38a169; border-color: #38a169; }
+        .legend-dot.interested { background: #dd6b20; border-color: #dd6b20; }
+        .legend-dot.not-interested { background: #e53e3e; border-color: #e53e3e; }
+
+        /* トークスクリプト */
+        .script-section {
+            padding: 15px;
+        }
+        .script-block {
+            background: #f7fafc;
+            border-left: 4px solid #3182ce;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 0 8px 8px 0;
+        }
+        .script-block.warning {
+            border-left-color: #dd6b20;
+            background: #fffaf0;
+        }
+        .script-block.success {
+            border-left-color: #38a169;
+            background: #f0fff4;
+        }
+        .script-title {
+            font-weight: bold;
+            color: #1a365d;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+        .script-text {
+            color: #4a5568;
+            font-size: 0.85em;
+            line-height: 1.8;
+        }
+
+        /* 参考情報テーブル */
+        .ref-table {
+            width: 100%;
+            font-size: 0.85em;
+        }
+        .ref-table th {
+            background: #edf2f7;
+            padding: 10px 8px;
+            text-align: left;
+            font-weight: 600;
+        }
+        .ref-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+        .ref-table tr.highlight {
+            background: #fffaf0;
+        }
+        .ref-table tr.info {
+            background: #ebf8ff;
+        }
+
+        /* 折りたたみ */
+        .collapsible-header {
+            cursor: pointer;
+            user-select: none;
+        }
+        .collapsible-header::after {
+            content: '▼';
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+        .collapsible-header.collapsed::after {
+            content: '▶';
+        }
+        .collapsible-content {
+            display: block;
+        }
+        .collapsible-content.hidden {
+            display: none;
+        }
+
+        /* PC向けレイアウト */
+        @media (min-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .stats-bar {
+                padding: 15px 20px;
+            }
+            .stat-number {
+                font-size: 2em;
+            }
+            .stat-label {
+                font-size: 0.85em;
+            }
+            .container {
+                padding: 20px;
+            }
+            .summary-section {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .company-list {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+                padding: 15px;
+            }
+            .company-card {
+                margin-bottom: 0;
+            }
+            .section-header h2 {
+                font-size: 1.2em;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .company-list {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* 印刷用 */
+        @media print {
+            .header {
+                position: static;
+            }
+            .action-bar, .status-btn, .notes-input, .legend {
+                display: none !important;
+            }
+            .company-card {
+                break-inside: avoid;
+                border: 1px solid #ccc;
+            }
+            .phone-link {
+                background: none;
+                color: #333;
+                border: 1px solid #333;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚗 愛知県 不動産会社リスト</h1>
+        <p>オークション会場用地探し｜電話営業用</p>
+    </div>
+    
+    <div class="stats-bar">
+        <div class="stat-item">
+            <span class="stat-number">484+</span>
+            <span class="stat-label">総会社数</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">9</span>
+            <span class="stat-label">専門会社</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">6</span>
+            <span class="stat-label">エリア</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">9</span>
+            <span class="stat-label">既存会場</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="action-bar">
+            <button class="btn btn-print" onclick="window.print()">🖨️ 印刷</button>
+            <button class="btn btn-csv" onclick="exportCSV()">📊 CSV出力</button>
+        </div>
+
+        <div class="summary-section">
+            <div class="summary-card">
+                <h3>📞 優先順位</h3>
+                <ul class="summary-list">
+                    <li><span class="priority-tag priority-1">第1</span> 事業用専門（9社）</li>
+                    <li><span class="priority-tag priority-2">第2</span> 会場所在地（95社）</li>
+                    <li><span class="priority-tag priority-3">第3</span> その他重要（380社）</li>
+                </ul>
+            </div>
+            <div class="summary-card">
+                <h3>🎯 ターゲットエリア</h3>
+                <ul class="summary-list">
+                    <li>東海市（64社）USS名古屋</li>
+                    <li>弥富市（25社）MIRIVE愛知</li>
+                    <li>飛島村（6社）JU愛知</li>
+                </ul>
+            </div>
+            <div class="summary-card">
+                <h3>📋 土地条件</h3>
+                <ul class="summary-list">
+                    <li>面積: 5万㎡以上</li>
+                    <li>用途: 工業・準工業地域</li>
+                    <li>IC: 10km以内</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 第1優先：事業用不動産専門会社 -->
+        <div class="section">
+            <div class="section-header collapsible-header" onclick="toggleSection(this)">
+                <h2>🏆 第1優先：事業用専門会社</h2>
+                <span class="count-badge">9社</span>
+            </div>
+            <div class="legend">
+                <div class="legend-item"><span class="legend-dot"></span> 未連絡</div>
+                <div class="legend-item"><span class="legend-dot called"></span> 連絡済</div>
+                <div class="legend-item"><span class="legend-dot interested"></span> 興味あり</div>
+                <div class="legend-item"><span class="legend-dot not-interested"></span> 対象外</div>
+            </div>
+            <div class="collapsible-content company-list">
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">ロジラボ（LogiLabo）</div>
+                    </div>
+                    <div class="features">
+                        <span class="feature-tag highlight">ヤード用地取扱</span>
+                        <span class="feature-tag">工場・倉庫専門</span>
+                        <span class="feature-tag">愛知・岐阜・三重</span>
+                    </div>
+                    <div class="rating">★★★★★</div>
+                    <div class="info-row" style="margin-top: 8px;">
+                        <span class="info-icon">🌐</span>
+                        <a href="https://logilabo.news/" target="_blank" class="url-link">logilabo.news</a>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">株式会社Ag</div>
+                    </div>
+                    <div class="features">
+                        <span class="feature-tag">倉庫・工場専門</span>
+                        <span class="feature-tag">工場用地</span>
+                        <span class="feature-tag">名古屋市</span>
+                    </div>
+                    <div class="rating">★★★★★</div>
+                    <div class="info-row" style="margin-top: 8px;">
+                        <span class="info-icon">🌐</span>
+                        <a href="https://www.ag-c.co.jp/" target="_blank" class="url-link">ag-c.co.jp</a>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">あいち不動産開発</div>
+                    </div>
+                    <div class="features">
+                        <span class="feature-tag highlight">調整区域開発得意</span>
+                        <span class="feature-tag">倉庫工場向け土地</span>
+                    </div>
+                    <div class="rating">★★★★★</div>
+                    <div class="info-row" style="margin-top: 8px;">
+                        <span class="info-icon">🌐</span>
+                        <a href="https://iss-aichi.com/" target="_blank" class="url-link">iss-aichi.com</a>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">倉庫市場</div>
+                    </div>
+                    <div class="features">
+                        <span class="feature-tag">倉庫・工場・事業用地専門</span>
+                        <span class="feature-tag">愛知・岐阜・三重</span>
+                    </div>
+                    <div class="rating">★★★★★</div>
+                    <div class="info-row" style="margin-top: 8px;">
+                        <span class="info-icon">🌐</span>
+                        <a href="https://www.soukoichiba.com/" target="_blank" class="url-link">soukoichiba.com</a>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">倉庫BanK</div>
+                    </div>
+                    <div class="features">
+                        <span class="feature-tag">工場・倉庫用地専門</span>
+                        <span class="feature-tag">愛知県下全域</span>
+                    </div>
+                    <div class="rating">★★★★★</div>
+                    <div class="info-row" style="margin-top: 8px;">
+                        <span class="info-icon">🌐</span>
+                        <a href="https://www.sokobank-buy.jp/" target="_blank" class="url-link">sokobank-buy.jp</a>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">E・センス</div>
+                    </div>
+                    <div class="features">
+                        <span class="feature-tag">三河エリア専門</span>
+                        <span class="feature-tag">貸倉庫・工場</span>
+                    </div>
+                    <div class="rating">★★★★☆</div>
+                    <div class="info-row" style="margin-top: 8px;">
+                        <span class="info-icon">🌐</span>
+                        <a href="https://e-sense-e.com/" target="_blank" class="url-link">e-sense-e.com</a>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">丸ヨ建設工業</div>
+                    </div>
+                    <div class="features">
+                        <span class="feature-tag highlight">100年の実績</span>
+                        <span class="feature-tag">事業用地探し専門</span>
+                    </div>
+                    <div class="rating">★★★★☆</div>
+                    <div class="info-row" style="margin-top: 8px;">
+                        <span class="info-icon">🌐</span>
+                        <a href="https://www.maruyokk.com/fudousan/" target="_blank" class="url-link">maruyokk.com</a>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">ジェイ・トラスト</div>
+                    </div>
+                    <div class="features">
+                        <span class="feature-tag">大規模不動産</span>
+                        <span class="feature-tag">事業用地売却専門</span>
+                    </div>
+                    <div class="rating">★★★★☆</div>
+                    <div class="info-row" style="margin-top: 8px;">
+                        <span class="info-icon">🌐</span>
+                        <a href="https://j-trust-souzoku.co.jp/" target="_blank" class="url-link">j-trust-souzoku.co.jp</a>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">総合不動産開発</div>
+                    </div>
+                    <div class="features">
+                        <span class="feature-tag">事業用売土地専門</span>
+                    </div>
+                    <div class="rating">★★★★☆</div>
+                    <div class="info-row" style="margin-top: 8px;">
+                        <span class="info-icon">🌐</span>
+                        <a href="https://www.gredcl.co.jp/" target="_blank" class="url-link">gredcl.co.jp</a>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+            </div>
+        </div>
+
+        <!-- 弥富市 -->
+        <div class="section">
+            <div class="section-header collapsible-header" onclick="toggleSection(this)">
+                <h2>📍 弥富市（MIRIVE愛知）</h2>
+                <span class="count-badge">25社</span>
+            </div>
+            <div class="collapsible-content company-list">
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">上田住宅</div>
+                    </div>
+                    <a href="tel:0567-65-0501" class="phone-link">📞 0567-65-0501</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒498-0023 弥富市鯏浦町上六61-1</div>
+                        <div class="license-text">愛知県知事免許（15）第3981号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">（有）吉野建築</div>
+                    </div>
+                    <a href="tel:0567-67-2474" class="phone-link">📞 0567-67-2474</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒498-0023 弥富市鯏浦町上六115-2</div>
+                        <div class="license-text">愛知県知事免許（5）第20114号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">（有）キョーエイ</div>
+                    </div>
+                    <a href="tel:0567-67-0127" class="phone-link">📞 0567-67-0127</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒498-0024 弥富市鯏浦町気開195-4</div>
+                        <div class="license-text">愛知県知事免許（6）第18485号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">大栄建設（株）</div>
+                    </div>
+                    <a href="tel:0567-67-1173" class="phone-link">📞 0567-67-1173</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒498-0028 弥富市鯏浦町中六73</div>
+                        <div class="license-text">愛知県知事免許（16）第2136号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">（有）石清</div>
+                    </div>
+                    <a href="tel:0567-65-1310" class="phone-link">📞 0567-65-1310</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒498-0026 弥富市鯏浦町西前新田67</div>
+                        <div class="license-text">愛知県知事免許（15）第4153号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">栄南住宅</div>
+                    </div>
+                    <a href="tel:0567-65-1601" class="phone-link">📞 0567-65-1601</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒498-0026 弥富市鯏浦町西前新田50-3</div>
+                        <div class="license-text">愛知県知事免許（13）第8220号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">（株）佐藤工務店</div>
+                    </div>
+                    <a href="tel:0567-65-3511" class="phone-link">📞 0567-65-3511</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒498-0026 弥富市鯏浦町西前新田21</div>
+                        <div class="license-text">愛知県知事免許（10）第13323号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">ALIFE（株）</div>
+                    </div>
+                    <a href="tel:0567-65-5890" class="phone-link">📞 0567-65-5890</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒498-0021 弥富市鯏浦町東気開54-1</div>
+                        <div class="license-text">愛知県知事免許（1）第25892号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">幸生都市開発（株）</div>
+                    </div>
+                    <a href="tel:0567-68-5599" class="phone-link">📞 0567-68-5599</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒498-0051 弥富市狐地2-12</div>
+                        <div class="license-text">愛知県知事免許（1）第24630号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">村井不動産</div>
+                    </div>
+                    <a href="tel:0567-52-1557" class="phone-link">📞 0567-52-1557</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒490-1414 弥富市坂中地5-5</div>
+                        <div class="license-text">愛知県知事免許（14）第7135号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">日栄住宅</div>
+                    </div>
+                    <a href="tel:0567-65-0523" class="phone-link">📞 0567-65-0523</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒498-0006 弥富市佐古木4-610-4</div>
+                        <div class="license-text">愛知県知事免許（13）第8487号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">（株）ヒコサカ</div>
+                    </div>
+                    <a href="tel:0567-65-0780" class="phone-link">📞 0567-65-0780</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒498-0006 弥富市佐古木5-515-11</div>
+                        <div class="license-text">愛知県知事免許（12）第10869号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">鍋田土地</div>
+                    </div>
+                    <a href="tel:0567-68-8279" class="phone-link">📞 0567-68-8279</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒498-0064 弥富市西末広1-93</div>
+                        <div class="license-text">愛知県知事免許（15）第4666号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">（有）ナベタ不動産</div>
+                    </div>
+                    <a href="tel:0567-68-4805" class="phone-link">📞 0567-68-4805</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒498-0063 弥富市東末広2-76</div>
+                        <div class="license-text">愛知県知事免許（8）第15675号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">海南不動産</div>
+                    </div>
+                    <a href="tel:0567-68-1461" class="phone-link">📞 0567-68-1461</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒498-0063 弥富市東末広6-15</div>
+                        <div class="license-text">愛知県知事免許（12）第10635号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+            </div>
+        </div>
+
+        <!-- 飛島村 -->
+        <div class="section">
+            <div class="section-header collapsible-header" onclick="toggleSection(this)">
+                <h2>📍 飛島村（JU愛知）</h2>
+                <span class="count-badge">6社</span>
+            </div>
+            <div class="collapsible-content company-list">
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">（株）ムラアーカム</div>
+                    </div>
+                    <a href="tel:0567-55-3111" class="phone-link">📞 0567-55-3111</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒490-1443 飛島村大字新政成11-27</div>
+                        <div class="license-text">愛知県知事免許（1）第25627号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">飛島木材（株）</div>
+                    </div>
+                    <a href="tel:0567-52-1389" class="phone-link">📞 0567-52-1389</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒490-1433 飛島村大字渚2-48</div>
+                        <div class="license-text">愛知県知事免許（6）第19167号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">DMB東海建材（株）</div>
+                    </div>
+                    <a href="tel:0567-55-0400" class="phone-link">📞 0567-55-0400</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒490-1444 飛島村木場1-24</div>
+                        <div class="license-text">愛知県知事免許（1）第24656号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">（株）清水陽介商店</div>
+                    </div>
+                    <a href="tel:0567-55-0285" class="phone-link">📞 0567-55-0285</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒490-1444 飛島村木場2-113</div>
+                        <div class="license-text">愛知県知事免許（2）第23997号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">政成不動産（株）</div>
+                    </div>
+                    <a href="tel:0567-55-1657" class="phone-link">📞 0567-55-1657</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒490-1436 飛島村竹之郷2-73</div>
+                        <div class="license-text">愛知県知事免許（10）第13815号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">（株）渡辺工務店</div>
+                    </div>
+                    <a href="tel:0567-52-1056" class="phone-link">📞 0567-52-1056</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒490-1437 飛島村元起5-43</div>
+                        <div class="license-text">愛知県知事免許（8）第15799号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+            </div>
+        </div>
+
+        <!-- 日進市 -->
+        <div class="section">
+            <div class="section-header collapsible-header" onclick="toggleSection(this)">
+                <h2>📍 日進市（愛知AA跡地）</h2>
+                <span class="count-badge">56社</span>
+            </div>
+            <div class="collapsible-content company-list">
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">トヨタすまいるライフ 赤池駅前店</div>
+                    </div>
+                    <a href="tel:052-848-7700" class="phone-link">📞 052-848-7700</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒470-0125 日進市赤池1-3002</div>
+                        <div class="license-text">愛知県知事免許（15）第3842号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">（株）JIMOTO不動産</div>
+                    </div>
+                    <a href="tel:052-740-2389" class="phone-link">📞 052-740-2389</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒470-0126 日進市赤池町西組66-3</div>
+                        <div class="license-text">愛知県知事免許（1）第25646号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">（株）ワンダーランド</div>
+                    </div>
+                    <a href="tel:052-807-1117" class="phone-link">📞 052-807-1117</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒470-0126 日進市赤池町箕ノ手2-583</div>
+                        <div class="license-text">愛知県知事免許（6）第18214号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">不動開発（株）</div>
+                    </div>
+                    <a href="tel:052-804-0103" class="phone-link">📞 052-804-0103</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒470-0126 日進市赤池町村東192-1</div>
+                        <div class="license-text">愛知県知事免許（10）第13324号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">赤池不動産</div>
+                    </div>
+                    <a href="tel:052-801-6856" class="phone-link">📞 052-801-6856</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒470-0126 日進市赤池町村東11-2</div>
+                        <div class="license-text">愛知県知事免許（3）第21873号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">（株）夢のおてつだい 日進</div>
+                    </div>
+                    <a href="tel:0561-74-7015" class="phone-link">📞 0561-74-7015</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒470-0135 日進市岩崎台1-2303-6</div>
+                        <div class="license-text">国土交通大臣免許（2）第9405号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">信和不動産（株）</div>
+                    </div>
+                    <a href="tel:0561-72-5900" class="phone-link">📞 0561-72-5900</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒470-0135 日進市岩崎台2-106</div>
+                        <div class="license-text">愛知県知事免許（14）第6968号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">（有）みのり商事</div>
+                    </div>
+                    <a href="tel:0561-72-0808" class="phone-link">📞 0561-72-0808</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒470-0131 日進市岩崎町大塚95-8</div>
+                        <div class="license-text">愛知県知事免許（15）第3777号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+            </div>
+        </div>
+
+        <!-- 小牧市 -->
+        <div class="section">
+            <div class="section-header collapsible-header" onclick="toggleSection(this)">
+                <h2>📍 小牧市（NAA名古屋）</h2>
+                <span class="count-badge">73社</span>
+            </div>
+            <div class="collapsible-content company-list">
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">（株）国保住建</div>
+                    </div>
+                    <a href="tel:0568-48-7775" class="phone-link">📞 0568-48-7775</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒485-0047 小牧市曙町31-3</div>
+                        <div class="license-text">愛知県知事免許（3）第22976号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">リージョン・ワン</div>
+                    </div>
+                    <a href="tel:0568-70-1260" class="phone-link">📞 0568-70-1260</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒485-0011 小牧市岩崎5-156</div>
+                        <div class="license-text">愛知県知事免許（4）第20938号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">（有）味岡不動産</div>
+                    </div>
+                    <a href="tel:0568-77-1016" class="phone-link">📞 0568-77-1016</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒485-0003 小牧市大字久保一色3636</div>
+                        <div class="license-text">愛知県知事免許（13）第9074号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+
+                <div class="company-card">
+                    <div class="card-header">
+                        <button class="status-btn" onclick="toggleStatus(this)"></button>
+                        <div class="company-name">滝建設（株）</div>
+                    </div>
+                    <a href="tel:0568-72-5198" class="phone-link">📞 0568-72-5198</a>
+                    <div class="company-info" style="margin-top: 10px;">
+                        <div class="address-text">〒485-0012 小牧市大字小牧原新田1146-1</div>
+                        <div class="license-text">愛知県知事免許（13）第8957号</div>
+                    </div>
+                    <input type="text" class="notes-input" placeholder="メモを入力...">
+                </div>
+            </div>
+        </div>
+
+        <!-- 電話トークスクリプト -->
+        <div class="section">
+            <div class="section-header collapsible-header" onclick="toggleSection(this)">
+                <h2>📞 電話トークスクリプト</h2>
+            </div>
+            <div class="collapsible-content script-section">
+                <div class="script-block">
+                    <div class="script-title">【導入】</div>
+                    <div class="script-text">
+                        「お忙しいところ恐れ入ります。私、○○と申します。<br>
+                        現在、愛知県内で車のオークション会場用の土地を探しておりまして、御社で大規模な事業用地のお取り扱いがあるかお伺いしたくお電話いたしました。」
+                    </div>
+                </div>
+                <div class="script-block">
+                    <div class="script-title">【条件説明】</div>
+                    <div class="script-text">
+                        「探している土地の条件としましては：<br>
+                        ・敷地面積：5万㎡以上（できれば10万㎡以上）<br>
+                        ・用途地域：工業地域または準工業地域<br>
+                        ・高速道路ICから10km以内<br>
+                        ・整形地が望ましい<br>
+                        といった条件になります。」
+                    </div>
+                </div>
+                <div class="script-block warning">
+                    <div class="script-title">【投資家向けアピール】</div>
+                    <div class="script-text">
+                        「投資家のお客様が購入を検討されておりまして、条件に合う土地があれば、すぐにでも現地視察に伺いたいと考えております。」
+                    </div>
+                </div>
+                <div class="script-block success">
+                    <div class="script-title">【クロージング】</div>
+                    <div class="script-text">
+                        「もし現在お取り扱いがなくても、今後そのような情報が入りましたらぜひご連絡いただけますと幸いです。連絡先をお伝えしてもよろしいでしょうか？」
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 参考情報 -->
+        <div class="section">
+            <div class="section-header collapsible-header" onclick="toggleSection(this)">
+                <h2>📊 既存オークション会場</h2>
+            </div>
+            <div class="collapsible-content" style="overflow-x: auto;">
+                <table class="ref-table">
+                    <thead>
+                        <tr>
+                            <th>会場名</th>
+                            <th>所在地</th>
+                            <th>敷地面積</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>USS名古屋</strong></td>
+                            <td>東海市</td>
+                            <td>13,500台収容</td>
+                        </tr>
+                        <tr>
+                            <td><strong>CAA中部</strong></td>
+                            <td>豊田市</td>
+                            <td>177,000㎡</td>
+                        </tr>
+                        <tr>
+                            <td><strong>JU愛知</strong></td>
+                            <td>飛島村</td>
+                            <td>16,500㎡</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ホンダAA名古屋</strong></td>
+                            <td>東海市</td>
+                            <td>28,400㎡</td>
+                        </tr>
+                        <tr class="highlight">
+                            <td><strong>愛知AA（閉鎖）</strong></td>
+                            <td>日進市</td>
+                            <td>跡地売却可能性</td>
+                        </tr>
+                        <tr class="info">
+                            <td><strong>USS東京（参考）</strong></td>
+                            <td>千葉県野田市</td>
+                            <td>約610,000㎡</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function toggleStatus(btn) {
+            const states = ['', 'called', 'interested', 'not-interested'];
+            const icons = ['', '✓', '★', '✕'];
+            let currentIndex = states.indexOf(btn.className.replace('status-btn ', '').trim());
+            if (currentIndex === -1) currentIndex = 0;
+            const nextIndex = (currentIndex + 1) % states.length;
+            btn.className = 'status-btn ' + states[nextIndex];
+            btn.textContent = icons[nextIndex];
+        }
+
+        function toggleSection(header) {
+            header.classList.toggle('collapsed');
+            const content = header.nextElementSibling;
+            if (content && content.classList.contains('legend')) {
+                content.classList.toggle('hidden');
+                const nextContent = content.nextElementSibling;
+                if (nextContent) nextContent.classList.toggle('hidden');
+            } else if (content) {
+                content.classList.toggle('hidden');
+            }
+        }
+
+        function exportCSV() {
+            let csv = '会社名,電話番号,住所,免許番号\n';
+            document.querySelectorAll('.company-card').forEach(card => {
+                const name = card.querySelector('.company-name')?.textContent?.trim() || '';
+                const phone = card.querySelector('.phone-link')?.textContent?.replace('📞 ', '').trim() || '';
+                const address = card.querySelector('.address-text')?.textContent?.trim() || '';
+                const license = card.querySelector('.license-text')?.textContent?.trim() || '';
+                if (name) {
+                    csv += `"${name}","${phone}","${address}","${license}"\n`;
+                }
+            });
+            
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'aichi_realestate_list.csv';
+            link.click();
+        }
+    </script>
+</body>
+</html>
